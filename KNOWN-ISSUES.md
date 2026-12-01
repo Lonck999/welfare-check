@@ -1718,7 +1718,11 @@ C-6 C 第二輪（花蓮／嘉義縣／臺東／澎湖，改用 curl 讀縣府�
   · 現況：啟用中範本句 0 筆、「5 年內」標 yearly 0 筆；全庫回歸＋vitest 90/90 綠
   · 🔴 **踩雷：`web_extract` 一次丟多個網址，有一個失敗（427 回 404）時，後面的結果整個錯位** —— 第一次抓 5 個一批，427 拿到澎湖的頁、430 拿到新北原民局的頁，標題都對不上。改成**一次一個網址、用回傳的 url／title 對應**才正確。⇒ 多網址批次抓，一律用回傳的 `url` 欄位對應，不可用順序對應
 
-## 🔴 W-026　Railway 四個網址全部回「Application not found」（2026-11-19 15:03 發現，未查原因）
+## 🔴 W-026　Railway 四個網址全部回「Application not found」（2026-11-19 15:03 發現，2026-12-01 查到原因）
+
+- ✅ **原因（2026-12-01 查）：Railway 30 天試用期 2026-08-29 06:06 UTC 到期**（Gmail「Trial Plan Alert」，與部署停掉的 `updatedAt` 差 1 秒）⇒ 實際從 8/29 就下線。customer `state: INACTIVE`；專案／service／變數／網域都在，部署全 `REMOVED`、`canRedeploy: true`，超過 30 天 ⇒ 訂閱後要手動重新部署。Neon 還活著（499 筆、最後更新 07-29）。
+- 🔴 **Railway 2026-10-21 資安事件**：存在 Railway 的環境變數可能外流，backend `DATABASE_URL` 含 Neon 密碼 ⇒ 重新上線前要換。
+- 本機已裝 railway CLI 5.77.1（brew）並登入；後續處理見 Obsidian `02-Projects/welfare-check階段E-部署.md`。
 
 - 實測（curl）：`welfare-check-frontend-production`／`welfare-check-production`／`welfare-check-frontend-staging`／`welfare-check-staging` 四個 `*.up.railway.app`，`/` 全部回 HTTP 404 `{"status":"error","code":404,"message":"Application not found"}` —— 那是 Railway 平台層的回應，不是我們程式的 404
 - 發現經過：查 Vite 安全公告 GHSA-p4f5-76q4-ffq7 時想對正式站打探測，才看到整站不在
