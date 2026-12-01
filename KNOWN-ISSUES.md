@@ -1723,6 +1723,8 @@ C-6 C 第二輪（花蓮／嘉義縣／臺東／澎湖，改用 curl 讀縣府�
 - ✅ **原因（2026-12-01 查）：Railway 30 天試用期 2026-08-29 06:06 UTC 到期**（Gmail「Trial Plan Alert」，與部署停掉的 `updatedAt` 差 1 秒）⇒ 實際從 8/29 就下線。customer `state: INACTIVE`；專案／service／變數／網域都在，部署全 `REMOVED`、`canRedeploy: true`，超過 30 天 ⇒ 訂閱後要手動重新部署。Neon 還活著（499 筆、最後更新 07-29）。
 - 🔴 **Railway 2026-10-21 資安事件**：存在 Railway 的環境變數可能外流，backend `DATABASE_URL` 含 Neon 密碼 ⇒ 重新上線前要換。
 - 本機已裝 railway CLI 5.77.1（brew）並登入；後續處理見 Obsidian `02-Projects/welfare-check階段E-部署.md`。
+- ✅ **已解決（2026-12-01 14:06，階段 E 完成）**：Lonck 訂閱 Hobby（硬上限 10 美元、5 美元提醒，API 讀回確認）→ Neon 密碼用 `ALTER ROLE` 換新、Railway 兩個環境的 `DATABASE_URL` 更新、舊密碼連線被拒 → 本機 6 張表（benefits／documents／locations／applicants／change_log／verification_runs）pg_restore 到 Neon，逐表全列 md5 比對一致（⚠️ 比對要 `set timezone='UTC'`，否則 timestamptz 文字不同會假性不一致）→ staging／production 前後端 `verify-flow.mjs` 各 10/10。Neon 同步前備份在 `~/Backups/welfare-check/`。每日探測 cron `644a91ea4b11`（08:15，靜默型，已入 WATCHED_JOBS）。
+- 🔴 **同日踩雷**：我照 CLAUDE.md「webhook 壞的、push 不會部署」把 main 推到 dev，結果 4 個 service 立刻自動部署 —— 而且 production 觸發也綁在 dev ⇒ **正式站在測試站驗證前就上了新版**（同一個 commit，事後兩邊都驗過 10/10）。已把 production 觸發改回 main 並讀回。⇒ 推任何分支前，先用 API 讀 `deploymentTriggers` 看它會觸發什麼，不要信文件。
 
 - 實測（curl）：`welfare-check-frontend-production`／`welfare-check-production`／`welfare-check-frontend-staging`／`welfare-check-staging` 四個 `*.up.railway.app`，`/` 全部回 HTTP 404 `{"status":"error","code":404,"message":"Application not found"}` —— 那是 Railway 平台層的回應，不是我們程式的 404
 - 發現經過：查 Vite 安全公告 GHSA-p4f5-76q4-ffq7 時想對正式站打探測，才看到整站不在

@@ -356,7 +356,8 @@ SKILL.md 搜索清單裡的 `{年份}`、`{縣市}`、`{鄉鎮市區}`、`{工�
 - production 綁 `main` 分支，網址同原本的 `welfare-check-production.up.railway.app`／`welfare-check-frontend-production.up.railway.app`
 - 兩邊**共用同一個 Neon 資料庫**（使用者選擇，理由：這個網站沒有寫入使用者資料的功能，填表即查即丟不落地，staging 查詢正式資料庫沒有汙染風險，不需要為此多付費建第二個資料庫）
 - staging frontend 的 `VITE_API_BASE_URL` 已指向 staging backend（不是 production backend），兩邊互不干擾
-- 這個 repo 的 GitHub webhook 目前是壞的（見規則 7 相關記錄），push 到 `dev`／`main` 都不會自動觸發部署，仍需手動 `railway up --ci`
+- 🔴 **（2026-12-01 更正）push 會自動部署**：`git push` 到 `dev` 當下 4 個 service 全部自動部署 —— 原本寫的「webhook 壞的、push 不會觸發」已不成立。而且當時 **production 的部署觸發也綁在 `dev`**（跟上面「production 綁 main」相反），等於 push dev 就直接上正式站；已用 API 把 production 兩個觸發改回 `main` 並讀回確認（staging→dev、production→main）。⚠️ 改觸發設定後要 `deploymentTriggers` 讀回，不要信這段文字。
+- 驗收用 `WC_URL=<前端網址> node scripts/verify-flow.mjs`（2026-12-01 起可指定網址；預設本機 5173）
 
 ### 為什麼會漏掉子項目：根本原因與具體對策
 

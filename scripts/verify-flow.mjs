@@ -60,7 +60,7 @@ try {
   await send('Page.enable', {}, S)
   await send('Runtime.enable', {}, S)
   await send('Log.enable', {}, S)
-  await send('Page.navigate', { url: 'http://localhost:5173/' }, S)
+  await send('Page.navigate', { url: process.env.WC_URL ?? 'http://localhost:5173/' }, S)
   await new Promise(r => setTimeout(r, 3500))
 
   const ev = async (expr) => {
@@ -92,7 +92,9 @@ try {
 
     for (const el of fields) {
       if (el.type === 'date') setVal(el, '1955-03-10')
-      else if (el.type === 'number') setVal(el, '120000')
+      // 🔴 有 max 的數字欄（2a 設籍「年 max 120／個月 max 11」，10-20 加的）填 120000 會被瀏覽器的
+      //    表單驗證擋下、停在同一題且沒有任何錯誤訊息 ⇒ 有 max 就填範圍內的值
+      else if (el.type === 'number') setVal(el, el.max ? String(Math.min(Number(el.max), 5)) : '120000')
       else if (el.type === 'radio') { if (!document.querySelector('input[type=radio][name="'+el.name+'"]:checked')) el.click() }
       else if (el.type === 'checkbox') { /* 留空＝沒有該狀況 */ }
       else if (el.tagName === 'SELECT') {
@@ -116,6 +118,13 @@ try {
     const done = await ev(`/符合|結果|confirmed|項福利|可能符合/.test(document.body.innerText) && !/第 \\d+ 題/.test(document.body.innerText)`)
     if (done === true) { trace.push(`   ✅ 第 ${step} 步之後進入結果頁`); break }
     if (r?.clicked === 'NO_BUTTON') { trace.push('   🔴 找不到可按的下一步'); break }
+  }
+  // 🔴 送出後先出現「查詢比對中，請稍候…」，而頁尾就有「查詢結果」四個字 ⇒ 上面的 done 會提早成立，
+  //    在 loading 畫面就截圖（2026-12-01 對 Railway staging 實測：Neon 閒置 5 分鐘會休眠，第一次查詢較慢）
+  for (let i = 0; i < 90; i++) {
+    const loading = await ev(`/查詢比對中/.test(document.body.innerText)`)
+    if (loading !== true) break
+    await new Promise(r => setTimeout(r, 1000))
   }
   console.log(trace.join('\n'))
 
